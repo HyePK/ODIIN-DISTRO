@@ -122,7 +122,8 @@ Deno.serve(async (req: Request) => {
     const reference = String(result.provider_reference || result.reference || result.id || "") || null;
     const conflict = String(result.conflict || result.error || result.message || "") || null;
     const accepted = response.ok && !["failed", "rejected", "conflict", "correction_needed", "error"].includes(providerStatus);
-    const storedStatus = accepted ? (terminal.has(providerStatus) ? (providerStatus === "accepted" ? "accepted" : "complete") : "sent") : "failed";
+    const deliveryComplete = provider === 'labelcaster' ? ['delivered','complete','live'].includes(providerStatus) : terminal.has(providerStatus);
+    const storedStatus = accepted ? (providerStatus === 'accepted' ? 'accepted' : deliveryComplete ? 'complete' : 'sent') : 'failed';
     const returnedUpc = String(result.upc || result.release?.upc || "").trim();
     if (accepted && !release.upc && /^\d{12,13}$/.test(returnedUpc)) {
       const digits = returnedUpc.split("").map(Number), last = digits.pop();

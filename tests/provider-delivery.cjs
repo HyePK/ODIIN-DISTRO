@@ -12,6 +12,7 @@ async function scenario({role='admin',configured=true,status='accepted',ok=true}
  r=await scenario({configured:false});assert.equal(r.status,409);assert.equal(r.outbound,0);assert.equal(r.body.connected,false);
  r=await scenario();assert.equal(r.body.status,'accepted');assert.equal(r.outbound,1);assert.equal(r.requestBody.assets.length,2,'Superseded masters are not delivered');assert.equal(r.requestBody.identifier_requests.upc,'assign_by_labelcaster');
  r=await scenario({status:'delivered'});assert.equal(r.body.status,'complete');
+ r=await scenario({status:'registered'});assert.equal(r.body.status,'sent','Registration is not proof of distribution');
  r=await scenario({status:'conflict',ok:false});assert.equal(r.body.status,'failed');assert.equal(r.body.connected,false);
  console.log('Provider transport authorization, missing configuration, real-response mapping, conflict handling, active master selection and Labelcaster UPC request passed (mock provider).');
 })().catch(e=>{console.error(e);process.exit(1)});
