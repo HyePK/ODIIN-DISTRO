@@ -13,5 +13,6 @@ assert.match(edge,/Writer shares total/);assert.match(edge,/Publisher shares tot
 assert.match(edge,/Administrator or processing-agent access required/);
 assert.match(edge,/request_processing/);assert.match(edge,/record_result/);
 assert.match(ui,/Open and edit song/);assert.match(ui,/Unassigned — admin only/);assert.match(ui,/Process to Mogul/);
-assert.match(artist,/metadata-holding-queue\.js/);assert.match(admin,/metadata-holding-queue\.js/);
+assert.match(artist,/metadata-holding-queue\.js/);assert.match(admin,/admin-operations\.js/);
+assert.match(fs.readFileSync('assets/admin-operations.js','utf8'),/save_metadata/);
 console.log('Private artist/admin metadata queue, editable song records, split validation and Mogul processing gate passed.');

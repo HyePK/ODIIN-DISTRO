@@ -12,8 +12,8 @@ assert.match(publicHtml, /history\.replaceState\([^\n]+playlistShareLink\(token\
 assert.match(publicHtml, /https:\/\/otsglobalradio\.com/, 'OTS Global Radio recommendation link must be present');
 assert.match(publicHtml, /Know a fire artist\?/, 'requested recommendation note must be present');
 
-assert.match(adminHtml, /id="playlistCards"/, 'admin must display created playlist cards');
-assert.match(adminHtml, /data-admin-action="playlist-upload"/, 'admin must offer device upload');
+assert.match(adminHtml, /data-view="playlist"/, 'admin must expose the actionable submission queue');
+assert.match(fs.readFileSync('assets/admin-operations.js','utf8'), /approve_playlist/, 'new admin must approve playlist submissions');
 assert.match(adminControls, /adminCatalog\.global_playlists/, 'admin playlist view must use the catalog playlist list');
 assert.match(adminControls, /action==='playlist-upload'/, 'device upload action must be implemented');
 assert.match(adminControls, /adminApi\('add_release'/, 'uploaded media must become an artist recording');

@@ -7,9 +7,9 @@ test('error center is editable and file deletion preserves playlist rows',()=>{
  const controls=fs.readFileSync('assets/admin-controls.js','utf8');
  const errorCenter=fs.readFileSync('assets/admin-error-center.js','utf8');
  const endpoint=fs.readFileSync('supabase/functions/admin-manage/index.ts','utf8');
- assert.match(admin,/data-view="fixErrors">FIX ERRORS/);
- assert.match(admin,/id="songErrorRows"/);
- assert.match(admin,/id="registrationErrorRows"/);
+ assert.match(admin,/data-view="issues"/);
+ assert.match(admin,/admin-operations\.js/);
+ assert.doesNotMatch(admin,/id="registrationErrorRows"/);
  assert.match(errorCenter,/recording_fix/);
  assert.match(errorCenter,/registration_fix/);
  assert.match(controls,/media-delete-permanent/);

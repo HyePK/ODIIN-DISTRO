@@ -1,0 +1,1 @@
+{"name":"odiin-distro-tests","private":true,"version":"1.0.0","scripts":{"test:admin":"node admin-operations.cjs && node admin-operations-runtime.cjs"},"devDependencies":{"linkedom":"0.18.12"}}

@@ -17,8 +17,8 @@ for (const entry of ['assets/release-funnel.js', 'dist/assets/release-funnel.js'
 }
 for (const entry of ['admin/index.html', 'dist/admin/index.html']) {
   const html = read(entry);
-  assert.match(html, /admin-release-agents\.js/, `${entry} must load the consolidated release-agent pages`);
-  assert.match(html, /data-view="agents"/, `${entry} must expose the release-agent directory`);
+  assert.match(html, /admin-operations\.js/, `${entry} must load the simplified operations controller`);
+  assert.match(html, /data-view="delivery"/, `${entry} must expose explicit delivery confirmation`);
 }
 
 const approvals = read('assets/admin-release-agents.js');
