@@ -30,5 +30,13 @@ const click=async(selector)=>{const b=document.querySelector(selector);assert.ok
  await click('[data-view="accounts"]');await click('[data-manage="account"]');assert.match(document.getElementById('dialogBody').textContent,/does not sign in as the artist/);await click('[data-manage="access"]');assert.ok(document.getElementById('manage-tier'));document.getElementById('detailDialog').close();
  await click('[data-view="tracks"]');await click('[data-manage="editTrack"]');assert.ok(document.getElementById('manage-isrc'));document.getElementById('detailDialog').close();
  await click('[data-view="playlists"]');await click('[data-manage="playlist"]');assert.match(document.getElementById('dialogBody').textContent,/Midnight Signal/);await click('[data-manage="addSong"]');assert.ok(document.getElementById('manage-recording'));
- console.log('Admin runtime clicks passed: release operations, account detail/access, uploaded track editing and playlist management (synthetic SDK).');
+ document.getElementById('detailDialog').close();
+ await click('[data-view="tracks"]');await click('[data-manage="deleteSong"]');assert.match(document.getElementById('dialogBody').textContent,/royalty records are retained/);
+ const submit=async()=>{const form=document.getElementById('manageForm');await form.onsubmit({target:form,submitter:form.querySelector('button'),preventDefault(){}});await settle()};
+ document.getElementById('manage-confirm').value='wrong';await submit();assert.ok(!window.syntheticAdminFixture.mutations.includes('delete_recording'));
+ document.getElementById('manage-confirm').value='DELETE';await submit();assert.ok(window.syntheticAdminFixture.mutations.includes('delete_recording'));assert.ok(window.syntheticAdminFixture.state.recordings[0].archived_at);
+ document.getElementById('detailDialog').close();await click('[data-view="accounts"]');await click('[data-manage="closeAccount"]');assert.match(document.getElementById('dialogTitle').textContent,/Delete account/);
+ document.getElementById('manage-confirm').value='wrong';await submit();assert.ok(!window.syntheticAdminFixture.mutations.includes('delete_account'));
+ document.getElementById('manage-confirm').value='nia.vale@example.invalid';await submit();assert.ok(window.syntheticAdminFixture.mutations.includes('delete_account'));
+ console.log('Admin runtime clicks passed: release operations, account details/access/deletion, uploaded track editing/deletion and playlist management (synthetic SDK).');
 })().catch(e=>{console.error(e);process.exit(1)});

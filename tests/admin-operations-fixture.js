@@ -10,7 +10,9 @@ const state={releases,workflows,recordings:releases.map(r=>({id:'rec-'+r.id,titl
  const client={auth:{getSession:async()=>({data:{session}}),onAuthStateChange:fn=>{authListener=fn},signInWithPassword:async()=>({data:{session}}),signOut:async()=>{authListener?.('SIGNED_OUT',null);return {}},resetPasswordForEmail:async()=>({}),updateUser:async()=>({})},functions:{invoke:async(name,{body})=>{
   if(name==='admin-manage'){
    if(body.action==='accounts')return {data:{users:releases.map(r=>({id:r.artist_id,email:r.primary_artist.toLowerCase().replace(/ /g,'.')+'@example.invalid',role:'artist',profile:{artist_name:r.primary_artist,account_status:'active',tier:'free'}}))}};
-   if(body.action==='catalog')return {data:{...structuredClone(state),global_playlists:[{id:'pl1',name:'Synthetic O-LIST',is_public:true}],global_playlist_tracks:[{id:'entry1',playlist_id:'pl1',recording_id:'rec-ready',artist_id:'artist-ready',position:0}],epks:[],epk_drafts:[],content_archive:[]}};
+   if(body.action==='catalog')return {data:{...structuredClone(state),recordings:structuredClone(state.recordings.filter(r=>!r.archived_at)),global_playlists:[{id:'pl1',name:'Synthetic O-LIST',is_public:true}],global_playlist_tracks:[{id:'entry1',playlist_id:'pl1',recording_id:'rec-ready',artist_id:'artist-ready',position:0}],epks:[],epk_drafts:[],content_archive:[]}};
+   if(body.action==='account_delete_status')return {data:{can_delete:true,can_close:true,blockers:[]}};
+   if(body.action==='delete_recording'){const row=state.recordings.find(r=>r.id===body.id);if(body.confirm!=='DELETE')return {data:{error:'Type DELETE'}};row.archived_at=new Date().toISOString();row.master_path=null;}
    if(body.action==='media_read')return {data:{signedUrl:'https://example.invalid/synthetic-audio.wav'}};
    if(body.action==='media_list')return {data:{files:[]}};
    mutations.push(body.action);return {data:{ok:true}};
@@ -29,6 +31,6 @@ const state={releases,workflows,recordings:releases.map(r=>({id:'rec-'+r.id,titl
   if(name==='mogul-rights-import')return {data:{batches:[],royalties:[]}};
   if(name==='release-approval-desk')return {data:{files:[]}};
   return {data:{ok:true}};
- }},from(table){let patch,op='read',filters=[];const q={select(){return this},eq(k,v){filters.push(r=>r[k]===v);return this},neq(k,v){filters.push(r=>r[k]!==v);return this},update(v){patch=v;op='update';return this},insert(v){patch=v;op='insert';return this},then(resolve){const records=(table==='releases'?releases:store[table]||[]).filter(r=>filters.every(f=>f(r)));if(op==='update')records.forEach(r=>Object.assign(r,patch));if(op==='insert')mutations.push({table,patch});return Promise.resolve({data:records,error:null}).then(resolve)}};return q},channel(){const c={on(){return c},subscribe(){return c}};return c},removeChannel(){}};
+}},from(table){let patch,op='read',filters=[];const q={select(){return this},async single(){return {data:state.recordings.find(r=>filters.every(f=>f(r))),error:null}},eq(k,v){filters.push(r=>r[k]===v);return this},neq(k,v){filters.push(r=>r[k]!==v);return this},update(v){patch=v;op='update';return this},insert(v){patch=v;op='insert';return this},then(resolve){const records=(table==='releases'?releases:store[table]||[]).filter(r=>filters.every(f=>f(r)));if(op==='update')records.forEach(r=>Object.assign(r,patch));if(op==='insert')mutations.push({table,patch});return Promise.resolve({data:records,error:null}).then(resolve)}};return q},channel(){const c={on(){return c},subscribe(){return c}};return c},removeChannel(){}};
  window.supabase={createClient:()=>client};window.syntheticAdminFixture={state,mutations};
 })();
