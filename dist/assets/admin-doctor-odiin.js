@@ -1,0 +1,28 @@
+(()=>{
+const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#039;','"':'&quot;'}[c]));
+let doctorData={checks:[],alerts:[],messages:[],workers:[],releases:[]};
+async function loadDoctorAdmin(){
+ const results=await Promise.all([
+  client.from('doctor_odiin_health_checks').select('*').order('checked_at',{ascending:false}),
+  client.from('doctor_odiin_admin_alerts').select('*,doctor_odiin_messages(subject,body,sender_kind,created_at)').order('created_at',{ascending:false}).limit(200),
+  client.from('doctor_odiin_messages').select('*').order('created_at',{ascending:false}).limit(500),
+  client.from('doctor_odiin_worker_requests').select('*').order('requested_at',{ascending:false}),
+  client.from('releases').select('id,artist_id,title,status,is_sandbox').order('created_at',{ascending:false})
+ ]);const error=results.find(x=>x.error)?.error;if(error)throw error;
+ [doctorData.checks,doctorData.alerts,doctorData.messages,doctorData.workers,doctorData.releases]=results.map(x=>x.data||[]);renderDoctorAdmin();
+}
+function renderDoctorAdmin(){
+ $('doctorAdminVerified').textContent=doctorData.checks.filter(x=>x.status==='verified').length;$('doctorAdminWaiting').textContent=doctorData.checks.filter(x=>x.status==='waiting').length;$('doctorAdminBlocked').textContent=doctorData.checks.filter(x=>x.status==='blocked').length;$('doctorAdminAlerts').textContent=doctorData.alerts.filter(x=>x.status==='new').length;
+ $('doctorBroadcastArtists').innerHTML=artists.filter(a=>a.account_status==='active').map(a=>`<option value="${esc(a.id)}">${esc(a.artist_name)} · ${esc(a.odiin_artist_id)}</option>`).join('');
+ $('doctorAlertRows').innerHTML=doctorData.alerts.length?doctorData.alerts.slice(0,40).map(a=>`<article class="card doctor-alert ${esc(a.severity)}"><strong>${esc(artists.find(x=>x.id===a.artist_id)?.artist_name||'Artist')} · ${esc(a.doctor_odiin_messages?.subject||'Release health')}</strong><p class="muted">${esc(a.doctor_odiin_messages?.body||'')}</p><span class="badge ${a.status==='new'?'warn':'good'}">${esc(a.status)}</span>${a.status==='new'?` <button class="ghost" data-doctor-ack="${esc(a.id)}">Acknowledge</button>`:''}</article>`).join(''):'<p class="muted">No alerts.</p>';
+ $('doctorWorkerRows').innerHTML=doctorData.workers.length?doctorData.workers.map(w=>`<article class="card admin-item"><strong>${esc(w.purpose)}</strong><p class="muted">${esc(JSON.stringify(w.scope))}</p><span class="badge ${w.status==='pending'?'warn':'good'}">${esc(w.status)}</span>${w.status==='pending'?` <button class="primary" data-worker="${w.id}" data-decision="approved">Approve</button> <button class="danger" data-worker="${w.id}" data-decision="denied">Deny</button>`:''}</article>`).join(''):'<p class="muted">No worker-agent requests are awaiting review.</p>';
+ document.querySelectorAll('[data-doctor-ack]').forEach(b=>b.onclick=()=>ackAlert(b.dataset.doctorAck));document.querySelectorAll('[data-worker]').forEach(b=>b.onclick=()=>decideWorker(b.dataset.worker,b.dataset.decision));
+}
+async function ackAlert(id){const {error}=await client.from('doctor_odiin_admin_alerts').update({status:'acknowledged',acknowledged_at:new Date().toISOString(),acknowledged_by:session.user.id}).eq('id',id);if(error)return toast(error.message,true);await loadDoctorAdmin()}
+async function decideWorker(id,status){const {error}=await client.from('doctor_odiin_worker_requests').update({status,decided_at:new Date().toISOString(),decided_by:session.user.id}).eq('id',id);if(error)return toast(error.message,true);await loadDoctorAdmin();toast(`Worker request ${status}.`)}
+$('doctorRunAll').onclick=async()=>{const b=$('doctorRunAll');b.disabled=true;try{const ids=doctorData.releases.filter(r=>!r.is_sandbox).map(r=>r.id);for(let i=0;i<ids.length;i+=4)await Promise.all(ids.slice(i,i+4).map(id=>client.rpc('doctor_odiin_scan_release',{target_release:id}).then(r=>{if(r.error)throw r.error})));await loadDoctorAdmin();toast(`DOCTOR ODIIN checked ${ids.length} production releases.`)}catch(e){toast(e.message,true)}finally{b.disabled=false}};
+$('doctorBroadcastForm').onsubmit=async e=>{e.preventDefault();const ids=[...$('doctorBroadcastArtists').selectedOptions].map(o=>o.value),subject=$('doctorBroadcastSubject').value.trim(),body=$('doctorBroadcastBody').value.trim();if(!ids.length)return toast('Choose at least one artist.',true);const rows=ids.map(artist_id=>({artist_id,sender_kind:'doctor',sender_id:session.user.id,severity:'info',subject,body}));const {error}=await client.from('doctor_odiin_messages').insert(rows);if(error)return toast(error.message,true);e.target.reset();await loadDoctorAdmin();toast(`DOCTOR ODIIN messaged ${ids.length} artist${ids.length===1?'':'s'}.`)};
+$('doctorDownloadMock').onclick=()=>{const html=`<!doctype html><html><head><meta charset="utf-8"><title>Official ODIIN Delivery Health Report — Mock</title><style>body{font:14px Arial;max-width:1000px;margin:40px auto;line-height:1.5;color:#172033}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccd5e2;padding:9px;text-align:left}h1,h2,h3{color:#102c55}</style></head><body><h1>OFFICIAL ODIIN DELIVERY HEALTH REPORT</h1>${$('doctorMockReport').innerHTML}</body></html>`,blob=new Blob([html],{type:'text/html'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ODIIN-Delivery-Health-Report-Mock.html';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+document.querySelector('[data-view="doctor"]')?.addEventListener('click',()=>loadDoctorAdmin().catch(e=>toast(e.message,true)));
+window.loadDoctorAdmin=loadDoctorAdmin;
+})();

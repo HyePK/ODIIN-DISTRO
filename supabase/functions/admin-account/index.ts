@@ -2,7 +2,8 @@ import { createClient } from 'npm:@supabase/supabase-js@2.116.0';
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, apikey, content-type',
+  'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Content-Type': 'application/json',
 };
 const reply = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: cors });
@@ -42,10 +43,10 @@ Deno.serve(async (req) => {
     const artistName = String(body.artistName || '').trim();
     const legalName = String(body.legalName || '').trim();
     if (!email || !artistName) return reply({ error: 'Email and artist name are required' }, 400);
-    const redirectTo = typeof body.redirectTo === 'string' ? body.redirectTo : undefined;
-    const { data, error } = await admin.auth.admin.inviteUserByEmail(email, {
-      data: { artist_name: artistName, legal_name: legalName }, redirectTo,
-    });
+    const publicSite = (Deno.env.get('ODIIN_PUBLIC_SITE_URL') || '').replace(/\/+$/, '');
+    const inviteOptions: any = { data: { artist_name: artistName, legal_name: legalName } };
+    if (publicSite) inviteOptions.redirectTo = `${publicSite}/`;
+    const { data, error } = await admin.auth.admin.inviteUserByEmail(email, inviteOptions);
     if (error) return reply({ error: error.message }, 400);
     return reply({ id: data.user.id, email: data.user.email, invited: true }, 201);
   }
@@ -55,7 +56,7 @@ Deno.serve(async (req) => {
     const accountStatus = String(body.accountStatus || '');
     const tier = String(body.tier || '');
     if (!artistId || !['pending','active','suspended','banned'].includes(accountStatus) ||
-        !['free','collaborator','ambassador'].includes(tier)) {
+        !['free','studio','radio','pro','collaborator','ambassador'].includes(tier)) {
       return reply({ error: 'Valid artistId, accountStatus and tier are required' }, 400);
     }
     const { data, error } = await admin.from('artist_profiles')

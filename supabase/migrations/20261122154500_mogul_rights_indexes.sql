@@ -1,0 +1,10 @@
+create index if not exists rights_compositions_artist_idx on public.rights_compositions(artist_id);
+create index if not exists mogul_import_created_by_idx on public.mogul_import_batches(created_by);
+create index if not exists mogul_import_approved_by_idx on public.mogul_import_batches(approved_by);
+create index if not exists mogul_audit_batch_idx on public.mogul_audit_snapshots(batch_id);
+create index if not exists mogul_registration_batch_idx on public.mogul_registration_records(batch_id);
+create index if not exists mogul_registration_recording_idx on public.mogul_registration_records(recording_id);
+create index if not exists mogul_registration_composition_idx on public.mogul_registration_records(composition_id);
+create index if not exists mogul_royalty_recording_idx on public.mogul_royalty_records(recording_id);
+create index if not exists mogul_royalty_composition_idx on public.mogul_royalty_records(composition_id);
+create index if not exists mogul_royalty_overlap_idx on public.mogul_royalty_records(overlap_external_line_id);

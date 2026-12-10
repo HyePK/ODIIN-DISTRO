@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Film & Video Distribution · ODIIN DISTRO</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0"></script>
+<script src="/assets/vendor/tus-4.3.1.min.js"></script><script src="/assets/release-uploader.js"></script>
+<style>
+:root{color-scheme:dark;font:16px Arial,sans-serif;background:#050812;color:#f8fbff}*{box-sizing:border-box}body{margin:0}header,main{max-width:1100px;margin:auto;padding:20px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #27324c}a{color:#02d8e8}h1{font-size:clamp(2rem,6vw,3.6rem);margin:20px 0}h2{margin-top:0}.muted,small{color:#a7b1c7}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{background:#0b1b28;border:1px solid #27324c;border-radius:14px;padding:20px;margin:14px 0}.field{display:grid;gap:5px}label{font-size:.9rem;color:#c5d6e2}input,select,textarea,button{font:inherit}input,select,textarea{width:100%;background:#07101e;border:1px solid #456078;border-radius:7px;color:white;padding:11px}textarea{min-height:100px}button{padding:11px 15px;border:0;border-radius:7px;background:#02d8e8;color:#03121b;font-weight:bold;cursor:pointer}button:disabled{opacity:.5} .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.error{color:#ff9b9b}.status{color:#ffc83d}article{border-top:1px solid #27324c;padding:14px 0}article:first-child{border:0}@media(max-width:650px){.grid{grid-template-columns:1fr}header{align-items:flex-start;flex-direction:column}}
+#usage{white-space:pre-line}
+</style></head><body>
+<header><strong>ODIIN DISTRO · FILM & VIDEO</strong><nav><a href="/">Music dashboard</a></nav></header>
+<main><p class="muted">Film, documentary, series and music video distribution</p><h1>Submit audiovisual work</h1>
+<div class="card" id="authCard"><h2>Creator account</h2><p>Use your ODIIN account to manage titles and private delivery files.</p><form id="authForm" class="grid"><label class="field">Email<input id="email" type="email" required autocomplete="email"></label><label class="field">Password<input id="password" type="password" required minlength="8" autocomplete="current-password"></label><div class="actions"><button name="action" value="in" type="submit">Sign in</button><button name="action" value="up" type="submit">Register</button></div></form><p id="authMessage" role="status"></p></div>
+<section id="workspace" hidden><div class="actions"><span id="identity"></span><button id="signOut" type="button">Sign out</button></div>
+<div class="card"><h2>New title</h2><p class="muted">Your choices are a review request. No license, delivery or payout begins until an approved agreement is signed and ODIIN confirms the rights and master. <a href="/legal/master-audiovisual-draft.md" download>Download the planning draft and Schedules A–E</a>; this draft is not available for signature.</p>
+<form id="titleForm" class="grid">
+<label class="field">Title<input name="title" maxlength="300" required></label><label class="field">Work type<select name="title_type"><option value="film">Film</option><option value="documentary">Documentary</option><option value="series">Series</option><option value="music_video">Music video</option></select></label>
+<label class="field">Languages (comma separated)<input name="languages" placeholder="English, Spanish"></label><label class="field">Territories (country codes)<input name="territories" placeholder="US, CA" required></label>
+<label class="field">Licensing model<select name="licensing_models"><option>AVOD</option><option>FAST</option><option>SVOD</option><option>TVOD</option><option>EST</option><option>Educational</option></select></label><label class="field">Exclusivity<select name="exclusivity"><option value="nonexclusive">Nonexclusive</option><option value="exclusive">Exclusive, review required</option><option value="negotiated">Other, administrator review</option></select></label>
+<label class="field">Requested start<input name="term_start" type="date" required></label><label class="field">Requested end<input name="term_end" type="date" required></label>
+<label class="field" style="grid-column:1/-1">Synopsis<textarea name="synopsis"></textarea></label>
+<label class="field" style="grid-column:1/-1">Rights notes and known restrictions<textarea name="rights_notes" placeholder="Identify investors, sales agents, music, talent, prior grants, territorial restrictions and expiration dates."></textarea></label>
+<label><input name="disputed" type="checkbox" style="width:auto"> Rights are disputed or require a nonstandard term</label><button type="submit">Save draft</button>
+</form><p id="saveMessage" role="status"></p></div>
+<div class="card"><h2>My submissions</h2><div id="titles"></div></div>
+<div class="card"><h2>Streaming usage and reconciliation</h2><p class="muted">Reported qualified views and source amounts only. No audiovisual allocation or payout has been approved.</p><div id="usage"></div></div>
+<p id="uploadProgress" role="status"></p>
+<div class="card" id="adminSection" hidden><h2>Administrator review</h2><p class="muted">QC and rights decisions are manual. Agreement signing and publication stay blocked until the complete approved legal template is installed.</p><div id="adminTitles"></div></div>
+</section></main><script src="/film/film.js"></script></body></html>

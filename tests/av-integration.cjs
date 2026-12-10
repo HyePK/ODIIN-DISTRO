@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const legal=fs.readFileSync('docs/master-audiovisual-draft.md','utf8');
+const migration=fs.readFileSync('supabase/migrations/20261106090000_av_distribution.sql','utf8');
+const admin=fs.readFileSync('supabase/functions/av-admin/index.ts','utf8');
+const ui=fs.readFileSync('film/film.js','utf8');
+for(const section of ['# SCHEDULE A','# SCHEDULE B','# SCHEDULE C','# SCHEDULE D','# SCHEDULE E'])assert.ok(legal.includes(section),`${section} missing`);
+assert.match(legal,/subject to entertainment attorney review/i);
+assert.match(legal,/financial terms shall be specified in the signed Schedule C/i);
+assert.match(migration,/separate_music_rights_granted = false/);
+assert.match(migration,/a\.status='signed'/);
+assert.match(migration,/a\.qc_status='passed'/);
+assert.match(migration,/streaming_royalty_events/);
+assert.match(admin,/title\.status!=='approved'/);
+assert.match(admin,/ODIIN_AV_SYNC_SECRET/);
+assert.match(ui,/uploadReleaseFiles/);
+console.log('Audiovisual source, legal and financial gates, private upload, and delivery guards passed.');

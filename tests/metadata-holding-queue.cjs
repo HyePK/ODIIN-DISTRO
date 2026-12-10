@@ -1,0 +1,17 @@
+const fs=require('fs');const assert=require('assert');
+const migration=fs.readFileSync('supabase/migrations/20261123133000_mogul_metadata_holding_queue.sql','utf8');
+const edge=fs.readFileSync('supabase/functions/metadata-holding-queue/index.ts','utf8');
+const ui=fs.readFileSync('assets/metadata-holding-queue.js','utf8');
+const artist=fs.readFileSync('index.html','utf8');const admin=fs.readFileSync('admin/index.html','utf8');
+assert.match(migration,/create table if not exists public\.metadata_holding_queue/);
+assert.match(migration,/private\.is_admin\(\) or artist_id=\(select auth\.uid\(\)\)/);
+assert.match(migration,/revoke all on public\.metadata_holding_queue/);
+assert.match(migration,/grant select on public\.metadata_holding_queue/);
+assert.match(migration,/sync_mogul_metadata_queue/);
+assert.match(edge,/You can edit only songs assigned to your artist account/);
+assert.match(edge,/Writer shares total/);assert.match(edge,/Publisher shares total/);
+assert.match(edge,/Administrator or processing-agent access required/);
+assert.match(edge,/request_processing/);assert.match(edge,/record_result/);
+assert.match(ui,/Open and edit song/);assert.match(ui,/Unassigned — admin only/);assert.match(ui,/Process to Mogul/);
+assert.match(artist,/metadata-holding-queue\.js/);assert.match(admin,/metadata-holding-queue\.js/);
+console.log('Private artist/admin metadata queue, editable song records, split validation and Mogul processing gate passed.');
