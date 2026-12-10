@@ -1,6 +1,6 @@
 (function(){
 'use strict';
-const demoMode=new URLSearchParams(location.search).get('release-demo')==='freak';
+const demoMode=false; // Public query parameters must never reveal a private dashboard.
 const draft={step:1,audio:null,artwork:null,splitRows:[],customAgreement:null,fees:{distribution:10,publishing:10}};
 const fieldNames={
  releaseTitle:'Release title',releaseIpi:'Artist IPI #',releaseArtist:'Recording artist name',releaseType:'Release type',releaseDate:'Release date',releaseAffiliate:'Affiliate',releaseOrigin:'Release status',releaseIsrc:'Existing ISRC',

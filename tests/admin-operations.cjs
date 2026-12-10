@@ -12,8 +12,9 @@ assert.equal(M.lane(release,{destination:'playlist',status:'submitted'}),'playli
 const data={releases:[release,{...release,id:'sandbox',is_sandbox:true}],workflows:[],tracks:[{release_id:'r',recording_id:'t'}],recordings:[{id:'t',isrc:'USABC2600001'}]};
 assert.equal(M.rows(data).length,1);assert.equal(M.matches(M.rows(data)[0],data,'usabc2600001'),true);
 const html=fs.readFileSync('admin/index.html','utf8'),js=fs.readFileSync('assets/admin-operations.js','utf8');
-assert.deepEqual([...html.matchAll(/data-view="([^"]+)"/g)].map(x=>x[1]),['releases','issues','delivery','monitoring','royalties','playlist']);
-assert.doesNotMatch(html,/admin-release-agents\.js|admin-controls\.js|brand-splash\.js|doctorMockReport|data-view="accounts"|data-view="tiers"|six-part|Release Agents/);
+assert.deepEqual([...html.matchAll(/data-view="([^"]+)"/g)].map(x=>x[1]),['releases','issues','delivery','monitoring','royalties','playlist','playlists','tracks','accounts']);
+assert.doesNotMatch(html,/admin-release-agents\.js|admin-controls\.js|brand-splash\.js|doctorMockReport|data-view="tiers"|six-part|Release Agents/);
+assert.match(html,/admin-management\.js/);assert.match(html,/admin-brand\.css/);
 assert.match(html,/admin-operations\.css/);assert.match(html,/admin-operations-model\.js/);
 for(const action of ['authorize','record_delivery','approve_playlist','remove_playlist','save_metadata','check_metadata','paperwork','release_deny'])assert.ok(js.includes(action),action);
 assert.match(js,/app_metadata\?\.role!=='admin'/);assert.match(js,/No payout/);assert.match(js,/result.status!=='monitoring'/);assert.doesNotMatch(js,/release_clear|release_approve|mock report/i);

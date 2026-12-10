@@ -7,7 +7,7 @@ const chatFeed = fs.readFileSync('supabase/functions/artist-chat-feed/index.ts',
 
 const nav = html.match(/<nav class="nav">([\s\S]*?)<span class="account-chip"/)?.[1] || '';
 const labels = [...nav.matchAll(/<(?:button|a)[^>]*>([^<]+)<\/(?:button|a)>/g)].map(match => match[1]);
-assert.deepEqual(labels, ['HOME', 'ODIIN PLAYLIST', 'RADIO STREAMS', 'FILM & VIDEO', 'ARTIST SIGN UP', 'EPK BUILDER', 'ADMIN', 'ADMIN DASHBOARD']);
+assert.deepEqual(labels, ['HOME', 'ODIIN PLAYLIST', 'RADIO STREAMS', 'FILM & VIDEO', 'ARTIST SIGN UP', 'MY DASHBOARD', 'EPK BUILDER', 'MY ARTIST DASHBOARD', 'ADMIN DASHBOARD']);
 assert.doesNotMatch(nav, /O-CONNECTS/, 'O-Connects must not appear in public navigation');
 assert.match(html, /data-panel="oconnects">O-Connects/, 'O-Connects must remain inside the signed-in artist dashboard');
 assert.match(html, /source\.status==='live'\?'live'/, 'only a confirmed live placement may show the green light');

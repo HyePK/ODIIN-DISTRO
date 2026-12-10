@@ -1,4 +1,5 @@
 /* Shared ODIIN DISTRO spectrum branding. Original logo is preserved. */
+[hidden],.hidden{display:none!important}#dashboard:not(.active) #dashboardApp{display:none!important}.top .nav{min-width:0;flex-wrap:wrap;overflow:visible!important}.top{overflow:visible!important}.account-chip{max-width:250px;overflow-wrap:anywhere}
 :root{--bg:#050812;--panel:#0b1220;--panel-2:#101a2b;--line:#34577b;--text:#f8fbff;--muted:#b3bfd3;--green:#17db88;--blue:#248eff;--cyan:#00dcf0;--pink:#ff008a;--gold:#ffc400;--violet:#7027e9;--spectrum:linear-gradient(115deg,#ffc400,#ff8500 16%,#ff008a 36%,#7027e9 55%,#1677ff 72%,#00dcf0 87%,#17db88)}
 body{background:#050812!important;isolation:isolate}
 body::before{content:""!important;display:block!important;position:fixed!important;inset:0!important;z-index:-1!important;pointer-events:none!important;background:url('/assets/odiin-distro-logo.png') center center / min(82vw,850px) auto no-repeat!important;opacity:.4!important;mask-image:none!important}

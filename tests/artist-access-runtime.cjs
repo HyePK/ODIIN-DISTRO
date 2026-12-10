@@ -1,0 +1,23 @@
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict');
+const {parseHTML}=require('linkedom');
+const {window}=parseHTML(fs.readFileSync('index.html','utf8')),document=window.document;
+let shown='',panel='',hash='',replaced='';
+const scope={window,document,URLSearchParams,history:{replaceState(a,b,url){replaced=url;hash=url.includes('#')?'#'+url.split('#')[1]:''}},location:{pathname:'/',search:'',get hash(){return hash}},session:null,showPage:id=>{shown=id;document.querySelectorAll('.page').forEach(e=>e.classList.toggle('active',e.id===id))},showPanel:id=>{panel=id},applySession:async s=>{scope.session=s}};
+vm.createContext(scope);vm.runInContext(fs.readFileSync('assets/artist-access.js','utf8'),scope);
+(async()=>{
+ assert.equal(document.getElementById('signUpForm').closest('section').id,'signup');
+ assert.equal(document.querySelector('[data-page="signup"]').textContent,'ARTIST SIGN UP');
+ assert.equal(document.getElementById('dashboardApp').hidden,true);
+ assert.equal(document.getElementById('dashboardApp').inert,true);
+ assert.equal(document.getElementById('adminNav').hidden,true);
+ scope.showPage('signup');assert.equal(shown,'signup');assert.equal(replaced,'/#signup');
+ await scope.applySession({user:{id:'synthetic',app_metadata:{role:'admin'}}});
+ scope.showPage('home');assert.equal(document.getElementById('home').classList.contains('active'),true);assert.equal(document.getElementById('dashboard').classList.contains('active'),false);
+ assert.equal(document.getElementById('adminNav').hidden,false);
+ scope.showPage('admin');assert.equal(shown,'dashboard');assert.equal(panel,'overview');
+ await scope.applySession(null);assert.equal(document.getElementById('dashboardApp').hidden,true);assert.equal(document.getElementById('backendAdminLink').hidden,true);
+ scope.showPanel('catalog');assert.equal(shown,'dashboard');assert.equal(document.getElementById('dashboardApp').hidden,true);
+ const theme=fs.readFileSync('assets/brand-theme.css','utf8');assert.match(theme,/#dashboard:not\(.active\) #dashboardApp\{display:none!important\}/);
+ assert.match(fs.readFileSync('assets/release-funnel.js','utf8'),/const demoMode=false/);
+ console.log('Artist signup, public privacy, admin artist-dashboard routing and signout passed.');
+})().catch(e=>{console.error(e);process.exit(1)});
